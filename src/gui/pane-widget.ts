@@ -715,9 +715,12 @@ export class PaneWidget implements IDestroyable, MouseEventHandlers {
 
 		this._model().stopTimeScaleAnimation();
 
-		if (document.activeElement !== document.body && document.activeElement !== document.documentElement) {
+		// STRATEGYEXPLORER-PATCH: document.activeElement retargets shadow focus to the host.
+		const rootNode = this._topCanvasBinding.canvasElement.getRootNode();
+		const activeElement = rootNode instanceof ShadowRoot ? rootNode.activeElement : document.activeElement;
+		if (activeElement !== null && activeElement !== document.body && activeElement !== document.documentElement) {
 			// If any focusable element except the page itself is focused, remove the focus
-			(ensureNotNull(document.activeElement) as HTMLElement).blur();
+			(activeElement as HTMLElement).blur();
 		} else {
 			// Clear selection
 			const selection = document.getSelection();
